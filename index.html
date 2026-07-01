@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>프로젝트 관리 · 추진/공력/항전/양성</title>
+<style>
+  :root{
+    --bg:#f7f8fa;--panel:#ffffff;--border:#e6e8ec;--text:#1a1d21;--muted:#8a909a;--accent:#2f6bff;
+    --shadow:0 1px 3px rgba(20,24,33,.06),0 6px 20px rgba(20,24,33,.05);
+    --team-chu:#e8533a;--team-gong:#2f86ff;--team-hang:#16a36a;--team-yang:#9b51e0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  a{color:inherit}
+  .app{display:flex;min-height:100vh}
+
+  /* Sidebar */
+  .sidebar{width:248px;background:var(--panel);border-right:1px solid var(--border);padding:22px 16px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .brand{font-size:18px;font-weight:800;letter-spacing:-.4px;padding:0 8px 18px;display:flex;align-items:center;gap:8px}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--team-chu),var(--team-yang))}
+  .nav-group{margin-bottom:20px}
+  .nav-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;padding:6px 8px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14px;font-weight:500;color:#3c4149;width:100%;text-align:left}
+  .nav-item:hover{background:#f1f3f6}
+  .nav-item.active{background:#eef2ff;color:var(--accent);font-weight:700}
+  .nav-item .ic{width:18px;text-align:center}
+  .nav-item .swatch{width:12px;height:12px;border-radius:4px;flex-shrink:0}
+  .nav-item .count{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted);background:#f1f3f6;padding:1px 8px;border-radius:10px}
+
+  /* Main */
+  .main{flex:1;display:flex;flex-direction:column;min-width:0}
+  .hero{height:120px;background:linear-gradient(120deg,#1f2937,#374151 60%,#4b5563);position:relative;overflow:hidden}
+  .hero.team{transition:background .2s}
+  .content{padding:22px 30px 70px;max-width:1280px;width:100%;margin:0 auto}
+  .page-title{font-size:26px;font-weight:800;letter-spacing:-.6px;margin:-46px 0 4px;position:relative;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+  .page-sub{color:var(--muted);font-size:14px;margin:14px 0 18px}
+
+  .notice{background:#f4f5f7;border-radius:10px;padding:16px 18px;display:flex;gap:14px;margin-bottom:22px;border:1px solid var(--border)}
+  .notice .flag{color:var(--team-chu);font-size:20px;flex-shrink:0}
+  .notice h4{font-size:14px;margin-bottom:5px}
+  .notice p{font-size:13.5px;color:#52575e;line-height:1.55}
+
+  .toolbar{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border);margin-bottom:20px;flex-wrap:wrap}
+  .view-tab{padding:10px 14px;font-size:14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;display:flex;align-items:center;gap:7px}
+  .view-tab.active{color:var(--text);border-bottom-color:var(--text)}
+  .toolbar .spacer{flex:1}
+  .btn{padding:9px 16px;border-radius:8px;font-size:13.5px;font-weight:600;background:#f1f3f6;color:#3c4149}
+  .btn:hover{background:#e7eaef}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.primary:hover{background:#1f5bff}
+  .btn.sm{padding:6px 12px;font-size:12.5px}
+
+  /* calendar */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .cal-title{font-size:19px;font-weight:800;letter-spacing:-.4px}
+  .nav-btns{display:flex;align-items:center;gap:4px}
+  .nav-btns button{width:32px;height:32px;border-radius:7px;font-size:16px;color:#52575e}
+  .nav-btns button:hover{background:#eceef2}
+  .nav-btns .today{width:auto;padding:0 14px;font-size:13px;font-weight:600}
+  .dow{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--border);border-left:1px solid var(--border)}
+  .dow div{padding:8px 10px;font-size:12px;font-weight:700;color:var(--muted);border-right:1px solid var(--border);background:#fafbfc}
+  .dow div:first-child{color:#e8533a}.dow div:last-child{color:#2f86ff}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);border-left:1px solid var(--border)}
+  .cell{min-height:118px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:6px 7px;position:relative;background:#fff;transition:background .12s}
+  .cell:hover{background:#fafbff}
+  .cell.dim{background:#fafbfc}.cell.dim .daynum{color:#c2c7cf}
+  .daynum{font-size:12.5px;font-weight:600;color:#3c4149;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%}
+  .cell.today .daynum{background:var(--team-chu);color:#fff;font-weight:700}
+  .cell .add-hint{position:absolute;top:7px;right:7px;width:20px;height:20px;border-radius:5px;font-size:15px;line-height:18px;text-align:center;color:var(--muted);opacity:0;background:#eef0f3}
+  .cell:hover .add-hint{opacity:1}.cell .add-hint:hover{background:#e1e4e9;color:var(--text)}
+  .events{margin-top:4px;display:flex;flex-direction:column;gap:3px}
+  .ev{font-size:12px;font-weight:600;padding:4px 7px;border-radius:6px;color:#fff;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px;line-height:1.3}
+  .ev .ev-time{font-size:10.5px;opacity:.85}
+  .ev:hover{filter:brightness(.94)}
+  .ev.done{opacity:.55;text-decoration:line-through}
+
+  .week-wrap{border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  .week-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+  .wcol{border-right:1px solid var(--border);min-height:420px;background:#fff}.wcol:last-child{border-right:none}
+  .wcol-head{padding:10px;text-align:center;border-bottom:1px solid var(--border);background:#fafbfc}
+  .wcol-head .wd{font-size:12px;color:var(--muted);font-weight:700}
+  .wcol-head .wn{font-size:18px;font-weight:800;margin-top:2px;display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;border-radius:50%}
+  .wcol-head.today .wn{background:var(--team-chu);color:#fff}
+  .wcol-body{padding:8px;display:flex;flex-direction:column;gap:5px}.wcol-body:hover{background:#fafbff}
+  .wev{font-size:12.5px;font-weight:600;padding:7px 9px;border-radius:7px;color:#fff;cursor:pointer}
+  .wev .wev-time{font-size:11px;opacity:.9;display:block;margin-bottom:1px}.wev.done{opacity:.55;text-decoration:line-through}
+
+  /* list / table */
+  .list-table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  .list-table th{text-align:left;padding:11px 14px;background:#fafbfc;color:var(--muted);font-size:12px;font-weight:700;border-bottom:1px solid var(--border)}
+  .list-table td{padding:11px 14px;border-bottom:1px solid var(--border)}
+  .list-table tr:last-child td{border-bottom:none}
+  .list-table tr:hover td{background:#fafbff;cursor:pointer}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px}
+  .status-pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px}
+  .st-notstarted{background:#f0f1f3;color:#6b7280}.st-inprogress{background:#e0edff;color:#2563eb}.st-done{background:#dcfce7;color:#16a34a}
+  .swatch{width:12px;height:12px;border-radius:4px;flex-shrink:0;display:inline-block}
+
+  /* resources */
+  .res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .res-card{background:#fff;border:1px solid var(--border);border-radius:11px;padding:16px;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s;cursor:pointer;position:relative}
+  .res-card:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(20,24,33,.1)}
+  .res-icon{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:11px;color:#fff}
+  .res-card h4{font-size:14.5px;margin-bottom:4px;word-break:break-all}
+  .res-card .res-meta{font-size:12px;color:var(--muted)}
+  .res-del{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:6px;color:var(--muted);font-size:15px;opacity:0}
+  .res-card:hover .res-del{opacity:1}.res-del:hover{background:#f1f3f6;color:var(--team-chu)}
+  /* explorer */
+  .breadcrumb{display:flex;gap:4px;align-items:center;font-size:13.5px;margin-bottom:16px;color:var(--muted);flex-wrap:wrap}
+  .crumb{cursor:pointer;padding:4px 9px;border-radius:7px;font-weight:600}
+  .crumb:hover{background:#eef0f3;color:var(--text)}
+  .crumb.active{color:var(--text)}
+  .breadcrumb .sep{color:#c7ccd4}
+  .dropzone{border:2px dashed transparent;border-radius:12px;padding:4px;transition:.15s;min-height:120px}
+  .dropzone.drag{border-color:var(--accent);background:rgba(47,107,255,.05)}
+  .res-card.drag{outline:2px solid var(--accent);outline-offset:2px;background:#f5f8ff}
+  .drop-hint{display:none;text-align:center;color:var(--accent);font-size:13px;font-weight:700;padding:16px}
+  .dropzone.drag .drop-hint{display:block}
+  .res-card .fa-btn{width:24px;height:24px;border-radius:6px;color:var(--muted);font-size:13px}
+  .res-card .fa-btn:hover{background:#eceef2}
+  .res-card:hover .card-actions{opacity:1}
+
+  /* ===== Team page ===== */
+  .team-banner{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .team-badge{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff}
+  .section{margin-top:26px}
+  .section-head{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+  .section-head h3{font-size:17px;font-weight:800;letter-spacing:-.3px}
+  .section-head .cnt{font-size:12px;font-weight:700;color:var(--muted);background:#f1f3f6;padding:2px 9px;border-radius:10px}
+  .section-head .spacer{flex:1}
+
+  .member-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .member-card{background:#fff;border:1px solid var(--border);border-radius:11px;padding:14px;display:flex;gap:12px;align-items:flex-start;position:relative;box-shadow:var(--shadow)}
+  .avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:16px;flex-shrink:0}
+  .member-card h4{font-size:14.5px;display:flex;align-items:center;gap:6px}
+  .member-card .role{font-size:12px;color:var(--muted);margin-top:2px}
+  .member-card .contact{font-size:11.5px;color:var(--muted);margin-top:5px;word-break:break-all}
+  .member-card .mtodo{font-size:11.5px;font-weight:700;margin-top:8px;padding:3px 9px;border-radius:20px;display:inline-block}
+  .card-actions{position:absolute;top:8px;right:8px;display:flex;gap:2px;opacity:0}
+  .member-card:hover .card-actions,.todo-row:hover .card-actions{opacity:1}
+  .card-actions button{width:24px;height:24px;border-radius:6px;color:var(--muted);font-size:13px}
+  .card-actions button:hover{background:#f1f3f6}
+
+  /* to-do list */
+  .todo-list{display:flex;flex-direction:column;gap:8px}
+  .todo-row{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:13px;position:relative;box-shadow:var(--shadow)}
+  .todo-row.done{opacity:.62}
+  .check{width:21px;height:21px;border-radius:6px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;cursor:pointer;transition:.12s}
+  .check.on{border-color:transparent}
+  .todo-main{flex:1;min-width:0}
+  .todo-title{font-size:14px;font-weight:600}
+  .todo-row.done .todo-title{text-decoration:line-through}
+  .todo-meta{font-size:12px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .due{font-weight:600;display:inline-flex;align-items:center;gap:4px}
+  .due.over{color:var(--team-chu)}.due.soon{color:#d98e00}
+  .assignee-tag{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+  .mini-avatar{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;color:#fff}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(15,18,24,.4);display:none;align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(2px)}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:14px;width:460px;max-width:92vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pop .14s ease}
+  @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal-head{padding:18px 20px 0;display:flex;justify-content:space-between;align-items:center}
+  .modal-head h3{font-size:17px;font-weight:800}
+  .modal-head .x{font-size:22px;color:var(--muted);width:30px;height:30px;border-radius:7px}.modal-head .x:hover{background:#f1f3f6}
+  .modal-body{padding:16px 20px 20px;display:flex;flex-direction:column;gap:14px}
+  .field label{display:block;font-size:12.5px;font-weight:700;color:#52575e;margin-bottom:6px}
+  .field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-size:14px;font-family:inherit;background:#fff;color:var(--text)}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,107,255,.12)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .team-picker{display:flex;gap:8px;flex-wrap:wrap}
+  .team-opt{flex:1;min-width:70px;padding:9px;border:1.5px solid var(--border);border-radius:9px;text-align:center;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+  .team-opt.sel{border-color:currentColor}
+  .assignee-picker{display:flex;flex-direction:column;gap:4px;max-height:170px;overflow-y:auto;border:1px solid var(--border);border-radius:9px;padding:7px}
+  .assignee-opt{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:13.5px}
+  .assignee-opt:hover{background:#f1f3f6}
+  .assignee-opt input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+  .assignee-empty{font-size:12.5px;color:var(--muted);padding:8px}
+  .seg{display:inline-flex;background:#f1f3f6;border-radius:8px;padding:2px;margin-right:8px}
+  .seg-btn{padding:5px 13px;font-size:12.5px;font-weight:600;border-radius:6px;color:var(--muted)}
+  .seg-btn.active{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .todo-group-head{display:flex;align-items:center;gap:9px;margin:16px 0 4px;font-size:14px}
+  .todo-group-head:first-child{margin-top:2px}
+  .todo-group-head .cnt{font-size:11.5px;font-weight:700;color:var(--muted);background:#f1f3f6;padding:2px 9px;border-radius:10px}
+  .todo-empty-sub{font-size:12.5px;color:var(--muted);padding:6px 4px 4px}
+  /* Q&A board */
+  .fa-btn{width:26px;height:26px;border-radius:6px;color:var(--muted);font-size:14px;flex-shrink:0}
+  .fa-btn:hover{background:#eceef2}
+  .q-card{background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
+  .q-head{display:flex;align-items:flex-start;gap:12px;padding:15px 16px;cursor:pointer}
+  .q-head:hover{background:#fafbff}
+  .q-badge{width:26px;height:26px;border-radius:7px;background:var(--accent);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .q-headmain{flex:1;min-width:0}
+  .q-title{font-size:15px;font-weight:700}
+  .q-meta{font-size:12.5px;color:var(--muted);margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ans-count{background:#eef2ff;color:var(--accent);font-weight:700;padding:1px 8px;border-radius:10px;font-size:11.5px}
+  .q-del{opacity:0}
+  .q-card:hover .q-del{opacity:1}
+  .q-body-wrap{display:none;padding:2px 16px 16px 54px;border-top:1px solid var(--border)}
+  .q-card.open .q-body-wrap{display:block}
+  .q-body{font-size:14px;line-height:1.6;color:#333;padding:14px 0}
+  .answers{display:flex;flex-direction:column;gap:8px}
+  .answer{display:flex;gap:10px;align-items:flex-start;background:#f7f8fa;border-radius:9px;padding:11px 12px}
+  .a-badge{width:22px;height:22px;border-radius:6px;background:var(--team-hang);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .a-main{flex:1;min-width:0}
+  .a-body-text{font-size:13.5px;line-height:1.55}
+  .a-meta{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .ans-del{opacity:0}
+  .answer:hover .ans-del{opacity:1}
+  .answer-form{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+  .answer-form .a-author{width:150px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit}
+  .a-row{display:flex;gap:8px;align-items:stretch}
+  .answer-form .a-body{flex:1;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;font-family:inherit;resize:vertical;min-height:40px}
+  .answer-form .a-body:focus,.answer-form .a-author:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,107,255,.12)}
+  .modal-foot{display:flex;gap:8px;padding:0 20px 20px}
+  .modal-foot .right{display:flex;gap:8px;margin-left:auto}
+  .btn-danger{background:#fff;color:var(--team-chu);border:1px solid #f0d0ca}.btn-danger:hover{background:#fdf2f0}
+
+  .empty{text-align:center;padding:44px 20px;color:var(--muted);border:1.5px dashed var(--border);border-radius:12px}
+  .empty .big{font-size:34px;margin-bottom:8px}
+  .hidden{display:none!important}
+  @media(max-width:760px){.sidebar{display:none}.content{padding:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span> 프로젝트 관리</div>
+    <div class="nav-group">
+      <div class="nav-label">Workspace</div>
+      <button class="nav-item active" data-page="calendar"><span class="ic">📅</span> 프로젝트 타임라인</button>
+      <button class="nav-item" data-page="common"><span class="ic">📌</span> 공통 일정</button>
+      <button class="nav-item" data-page="list"><span class="ic">🗂️</span> 전체 업무 목록</button>
+      <button class="nav-item" data-page="qna"><span class="ic">💬</span> 질문 게시판</button>
+      <button class="nav-item" data-page="resources"><span class="ic">📎</span> 자료 공유</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">팀 페이지</div>
+      <div id="teamNav"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="hero" id="hero"></div>
+    <div class="content">
+      <h1 class="page-title" id="pageTitle">프로젝트 타임라인</h1>
+      <p class="page-sub" id="pageSub">월간 · 주간 일정과 팀별 업무를 한눈에 관리하세요</p>
+
+      <div class="notice" id="noticeBox">
+        <span class="flag">🔖</span>
+        <div><h4>공지사항</h4><p>왼쪽 <b>팀 페이지</b>에서 각 팀의 팀원·할일(To-do)을 관리할 수 있어요. 기한이 있는 할일은 캘린더에도 팀 색상으로 표시됩니다 :)</p></div>
+      </div>
+
+      <!-- Calendar -->
+      <section id="page-calendar">
+        <div class="toolbar">
+          <button class="view-tab active" data-view="month">📅 Monthly</button>
+          <button class="view-tab" data-view="week">🗓️ Weekly</button>
+          <div class="spacer"></div>
+          <button class="btn primary" onclick="openEventModal()">＋ 새 일정</button>
+        </div>
+        <div class="cal-head">
+          <div class="cal-title" id="calTitle"></div>
+          <div class="nav-btns">
+            <button onclick="shiftPeriod(-1)">‹</button>
+            <button class="today" onclick="goToday()">오늘</button>
+            <button onclick="shiftPeriod(1)">›</button>
+          </div>
+        </div>
+        <div id="monthView">
+          <div class="dow"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
+          <div class="grid" id="monthGrid"></div>
+        </div>
+        <div id="weekView" class="hidden"><div class="week-wrap"><div class="week-grid" id="weekGrid"></div></div></div>
+      </section>
+
+      <!-- Common schedule -->
+      <section id="page-common" class="hidden">
+        <div class="toolbar"><span class="view-tab active">📌 공통 일정</span><div class="spacer"></div><button class="btn primary" onclick="openEventModal(null,null,'common')">＋ 공통 일정 추가</button></div>
+        <div class="todo-list" id="commonList"></div>
+        <div id="commonEmpty" class="empty hidden"><div class="big">📌</div>공통 일정이 없습니다. 팀 전체가 함께하는 회의·마감·행사를 추가하세요.</div>
+      </section>
+
+      <!-- List -->
+      <section id="page-list" class="hidden">
+        <div class="toolbar"><span class="view-tab active">🗂️ 전체 업무 목록</span><div class="spacer"></div><button class="btn primary" onclick="openEventModal()">＋ 새 일정</button></div>
+        <table class="list-table"><thead><tr><th>업무</th><th>팀</th><th>담당</th><th>기한</th><th>상태</th></tr></thead><tbody id="listBody"></tbody></table>
+        <div id="listEmpty" class="empty hidden"><div class="big">📭</div>등록된 업무가 없습니다</div>
+      </section>
+
+      <!-- Q&A board -->
+      <section id="page-qna" class="hidden">
+        <div class="toolbar"><span class="view-tab active">💬 질문 게시판</span><div class="spacer"></div><button class="btn primary" onclick="openQModal()">＋ 질문하기</button></div>
+        <div id="qnaList"></div>
+        <div id="qnaEmpty" class="empty hidden"><div class="big">💬</div>아직 등록된 질문이 없습니다. 궁금한 점을 남겨보세요.</div>
+      </section>
+
+      <!-- Resources -->
+      <section id="page-resources" class="hidden">
+        <div class="toolbar"><span class="view-tab active">📎 자료 공유</span><div class="spacer"></div>
+          <span id="resAddBtns" style="display:none;gap:6px">
+            <button class="btn sm" onclick="createFolderPrompt()">📁 새 폴더</button>
+            <button class="btn primary sm" onclick="openResModal()">＋ 자료 추가</button>
+          </span>
+        </div>
+        <div id="resBreadcrumb" class="breadcrumb"></div>
+        <div id="resSections"></div>
+      </section>
+
+      <!-- Team -->
+      <section id="page-team" class="hidden">
+        <div class="section">
+          <div class="section-head"><h3>👥 팀원</h3><span class="cnt" id="memCnt">0</span><div class="spacer"></div><button class="btn primary sm" onclick="openMemberModal()">＋ 팀원 추가</button></div>
+          <div class="member-grid" id="memberGrid"></div>
+          <div id="memberEmpty" class="empty hidden"><div class="big">🙋</div>아직 등록된 팀원이 없습니다.</div>
+        </div>
+        <div class="section">
+          <div class="section-head"><h3>✅ To-do</h3><span class="cnt" id="todoCnt">0</span><div class="spacer"></div>
+            <div class="seg" id="todoSeg"><button class="seg-btn active" data-g="all" onclick="setTodoGroup('all',this)">전체</button><button class="seg-btn" data-g="member" onclick="setTodoGroup('member',this)">팀원별</button></div>
+            <button class="btn primary sm" onclick="openEventModal()">＋ 할일 추가</button></div>
+          <div class="todo-list" id="todoList"></div>
+          <div id="todoEmpty" class="empty hidden"><div class="big">📝</div>할일이 없습니다. 기한과 담당 팀원을 정해 추가해보세요.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Event / To-do Modal -->
+<div class="overlay" id="evOverlay"><div class="modal">
+  <div class="modal-head"><h3 id="evModalTitle">새 일정</h3><button class="x" onclick="closeEventModal()">×</button></div>
+  <div class="modal-body">
+    <div class="field"><label>업무 / 할일 명</label><input id="f-title" placeholder="예: 노즐 형상 검토, Background 서치"></div>
+    <div class="field"><label>담당 팀</label><div class="team-picker" id="teamPicker"></div></div>
+    <div class="field"><label>담당 팀원 (복수 선택 가능)</label><div class="assignee-picker" id="f-assignee"></div></div>
+    <div class="row2">
+      <div class="field"><label>시작일</label><input type="date" id="f-date"></div>
+      <div class="field"><label>종료일 (선택)</label><input type="date" id="f-enddate"></div>
+    </div>
+    <div class="field"><label>시간 (선택)</label><input type="time" id="f-time"></div>
+    <div class="field"><label>상태</label><select id="f-status">
+      <option value="notstarted">Not started</option><option value="inprogress">In progress</option><option value="done">Done</option>
+    </select></div>
+    <div class="field"><label>메모 (선택)</label><textarea id="f-memo" rows="2" placeholder="세부 내용"></textarea></div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-danger hidden" id="evDeleteBtn" onclick="deleteEvent()">삭제</button>
+    <div class="right"><button class="btn" onclick="closeEventModal()">취소</button><button class="btn primary" onclick="saveEvent()">저장</button></div>
+  </div>
+</div></div>
+
+<!-- Member Modal -->
+<div class="overlay" id="memOverlay"><div class="modal">
+  <div class="modal-head"><h3 id="memModalTitle">팀원 추가</h3><button class="x" onclick="closeMemberModal()">×</button></div>
+  <div class="modal-body">
+    <div class="field"><label>이름</label><input id="m-name" placeholder="예: 홍길동"></div>
+    <div class="field"><label>역할 / 직책</label><input id="m-role" placeholder="예: 팀장, 구조 설계, 펌웨어"></div>
+    <div class="row2">
+      <div class="field"><label>연락처 (선택)</label><input id="m-contact" placeholder="예: 010-0000-0000"></div>
+      <div class="field"><label>이메일 (선택)</label><input id="m-email" type="email" placeholder="예: id@mail.com"></div>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-danger hidden" id="memDeleteBtn" onclick="deleteMember()">삭제</button>
+    <div class="right"><button class="btn" onclick="closeMemberModal()">취소</button><button class="btn primary" onclick="saveMember()">저장</button></div>
+  </div>
+</div></div>
+
+<!-- Question Modal -->
+<div class="overlay" id="qOverlay"><div class="modal">
+  <div class="modal-head"><h3>질문 작성</h3><button class="x" onclick="closeQModal()">×</button></div>
+  <div class="modal-body">
+    <div class="field"><label>제목</label><input id="q-title" placeholder="질문 제목"></div>
+    <div class="field"><label>내용</label><textarea id="q-body" rows="4" placeholder="궁금한 내용을 자세히 적어주세요"></textarea></div>
+    <div class="row2">
+      <div class="field"><label>작성자</label><input id="q-author" placeholder="이름"></div>
+      <div class="field"><label>관련 팀 (선택)</label><select id="q-team"></select></div>
+    </div>
+  </div>
+  <div class="modal-foot"><div class="right"><button class="btn" onclick="closeQModal()">취소</button><button class="btn primary" onclick="saveQuestion()">등록</button></div></div>
+</div></div>
+
+<!-- Resource Modal -->
+<div class="overlay" id="resOverlay"><div class="modal">
+  <div class="modal-head"><h3>자료 추가</h3><button class="x" onclick="closeResModal()">×</button></div>
+  <div class="modal-body">
+    <div class="field"><label>자료 제목</label><input id="r-title" placeholder="예: CFD 해석 결과 v2"></div>
+    <div class="row2">
+      <div class="field"><label>담당 팀 (섹터)</label><select id="r-team"></select></div>
+      <div class="field"><label>폴더</label><select id="r-folder"></select></div>
+    </div>
+    <div class="field"><label>파일 첨부 (선택)</label><input type="file" id="r-file"><div id="r-fileinfo" style="font-size:12px;color:var(--muted);margin-top:6px"></div></div>
+    <div class="field"><label>또는 링크 URL (선택)</label><input id="r-url" placeholder="https://..."></div>
+    <div class="field"><label>설명 (선택)</label><input id="r-desc" placeholder="간단한 설명"></div>
+  </div>
+  <div class="modal-foot"><div class="right"><button class="btn" onclick="closeResModal()">취소</button><button class="btn primary" onclick="saveRes()">저장</button></div></div>
+</div></div>
+
+<!-- Text input modal (folder name, rename) -->
+<div class="overlay" id="inputOverlay"><div class="modal" style="width:400px">
+  <div class="modal-head"><h3 id="inputTitle">폴더</h3><button class="x" onclick="closeInput(null)">×</button></div>
+  <div class="modal-body"><div class="field"><label id="inputLabel">이름</label><input id="inputField" placeholder="이름 입력"></div></div>
+  <div class="modal-foot"><div class="right"><button class="btn" onclick="closeInput(null)">취소</button><button class="btn primary" onclick="submitInput()">확인</button></div></div>
+</div></div>
+
+<!-- Confirm modal -->
+<div class="overlay" id="confirmOverlay"><div class="modal" style="width:400px">
+  <div class="modal-head"><h3 id="confirmTitle">확인</h3><button class="x" onclick="closeConfirm(false)">×</button></div>
+  <div class="modal-body"><p id="confirmMsg" style="font-size:14px;line-height:1.6;color:#444"></p></div>
+  <div class="modal-foot"><div class="right"><button class="btn" onclick="closeConfirm(false)">취소</button><button class="btn primary" onclick="closeConfirm(true)">삭제</button></div></div>
+</div></div>
+
+<div id="toast" style="position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#1a1d21;color:#fff;padding:11px 20px;border-radius:10px;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .2s;pointer-events:none;z-index:100"></div>
+
+<!-- Firebase SDK (compat) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+<script>
+/* =====================================================================
+   🔧 Firebase 설정 — 콘솔에서 복사한 firebaseConfig를 아래에 붙여넣으세요.
+   비워두면(placeholder 그대로면) 이전처럼 "이 브라우저에만" 저장됩니다.
+   값을 채우면 자동으로 여러 사람이 공유하는 클라우드 모드로 전환됩니다.
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "PASTE_YOUR_API_KEY",
+  authDomain: "PASTE.firebaseapp.com",
+  projectId: "PASTE",
+  storageBucket: "PASTE.appspot.com",
+  messagingSenderId: "PASTE",
+  appId: "PASTE"
+};
+const CLOUD = !!firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('PASTE');
+let db=null, storage=null;
+if(CLOUD){
+  try{ firebase.initializeApp(firebaseConfig); db=firebase.firestore(); db.settings({ignoreUndefinedProperties:true}); storage=firebase.storage(); }
+  catch(e){ console.error('Firebase init 실패',e); }
+}
+
+/* ===================== Data ===================== */
+function getCSS(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+const TEAMS={
+  chu:{name:"추진",color:getCSS('--team-chu')},
+  gong:{name:"공력",color:getCSS('--team-gong')},
+  hang:{name:"항전",color:getCSS('--team-hang')},
+  yang:{name:"양성",color:getCSS('--team-yang')},
+};
+const COMMON_KEY='common';
+function teamMeta(k){return k===COMMON_KEY?{name:'공통',color:'#64748b'}:TEAMS[k];}
+function teamLabel(k){return k===COMMON_KEY?'공통':(TEAMS[k]?TEAMS[k].name+'팀':k);}
+const STORE_E="pm_events_v2",STORE_R="pm_resources_v2",STORE_M="pm_members_v2",STORE_F="pm_folders_v2",STORE_Q="pm_qna_v2";
+let events=load(STORE_E,seedEvents());
+let resources=load(STORE_R,seedRes());
+let members=load(STORE_M,seedMembers());
+let folders=load(STORE_F,[]);
+let qna=load(STORE_Q,seedQna());
+let qOpen=new Set();
+let resTeam=null, resFolder=null;   // resource explorer navigation
+let todoGroupBy='all';              // 'all' | 'member'
+let cur=new Date();   // 현재 날짜 기준
+let view="month";
+let page="calendar";
+let curTeam=null;       // active team page key
+let editingId=null, editingMemberId=null;
+
+function load(k,fb){try{const v=JSON.parse(localStorage.getItem(k));return v||fb;}catch(e){return fb;}}
+let _saveT=null;
+function save(){
+  if(CLOUD&&db){
+    // 전체 상태를 한 문서에 저장(소규모 팀용). 짧은 디바운스로 연속 변경을 묶음.
+    clearTimeout(_saveT);
+    _saveT=setTimeout(()=>{db.collection('app').doc('state').set({events,members,folders,resources,qna})
+      .catch(e=>toast('클라우드 저장 오류: '+(e.code||e.message)));},150);
+  }else{
+    localStorage.setItem(STORE_E,JSON.stringify(events));localStorage.setItem(STORE_R,JSON.stringify(resources));
+    localStorage.setItem(STORE_M,JSON.stringify(members));localStorage.setItem(STORE_F,JSON.stringify(folders));
+    localStorage.setItem(STORE_Q,JSON.stringify(qna));
+  }
+}
+function uid(){return Math.random().toString(36).slice(2,9);}
+
+function seedMembers(){return[
+  {id:"m1",team:"chu",name:"김추진",role:"팀장 · 추진제",contact:"",email:""},
+  {id:"m2",team:"chu",name:"이연소",role:"노즐 설계",contact:"",email:""},
+  {id:"m3",team:"gong",name:"박공력",role:"팀장 · CFD",contact:"",email:""},
+  {id:"m4",team:"hang",name:"최항전",role:"팀장 · FC/펌웨어",contact:"",email:""},
+  {id:"m5",team:"yang",name:"정양성",role:"팀장 · 교육",contact:"",email:""},
+];}
+function seedEvents(){return[
+  {id:uid(),title:"팀 정기 회의",team:"yang",assignee:"m5",date:"2023-06-08",time:"15:00",status:"done",memo:""},
+  {id:uid(),title:"Background 서치",team:"gong",assignee:"m3",date:"2023-06-09",time:"",status:"inprogress",memo:""},
+  {id:uid(),title:"추진제 그레인 설계",team:"chu",assignee:"m1",date:"2023-06-12",time:"10:00",status:"notstarted",memo:""},
+  {id:uid(),title:"노즐 형상 검토",team:"chu",assignee:"m2",date:"2023-06-14",time:"11:00",status:"notstarted",memo:""},
+  {id:uid(),title:"센서 보드 테스트",team:"hang",assignee:"m4",date:"2023-06-15",time:"",status:"notstarted",memo:""},
+  {id:uid(),title:"중간 피드백",team:"yang",assignee:"m5",date:"2023-06-16",time:"",status:"notstarted",memo:""},
+];}
+function seedRes(){return[
+  {id:uid(),title:"추진 성능 계산 시트",team:"chu",url:"",desc:"N₂O/HDPE 하이브리드"},
+  {id:uid(),title:"공력 해석 자료",team:"gong",url:"",desc:"CFD 결과 모음"},
+];}
+function seedQna(){return[
+  {id:uid(),title:"노즐 목 직경은 어떤 기준으로 정하나요?",body:"챔버 압력과 추력 목표가 정해지면 목 직경을 어떻게 계산하는지 궁금합니다.",author:"이연소",team:"chu",ts:Date.now()-86400000,answers:[
+    {id:uid(),body:"목표 추력과 챔버압으로 목 면적(A*)을 먼저 구하고, 팽창비로 출구 면적을 잡습니다. 계산 시트에 정리해뒀어요.",author:"김추진",ts:Date.now()-43200000}
+  ]},
+];}
+
+/* ===================== Sidebar nav ===================== */
+function renderTeamNav(){
+  const el=document.getElementById('teamNav');el.innerHTML='';
+  Object.entries(TEAMS).forEach(([k,t])=>{
+    const todoN=events.filter(e=>e.team===k&&e.status!=='done').length;
+    const b=document.createElement('button');
+    b.className='nav-item'+(page==='team'&&curTeam===k?' active':'');
+    b.innerHTML=`<span class="swatch" style="background:${t.color}"></span>${t.name}팀<span class="count">${todoN}</span>`;
+    b.onclick=()=>openTeam(k);
+    el.appendChild(b);
+  });
+}
+document.querySelectorAll('.nav-item[data-page]').forEach(b=>{
+  b.onclick=()=>{showPage(b.dataset.page);};
+});
+const PAGE_META={
+  calendar:["프로젝트 타임라인","월간 · 주간 일정과 팀별 업무를 한눈에 관리하세요"],
+  common:["공통 일정","팀 전체가 함께하는 회의 · 마감 · 행사를 관리하세요"],
+  resources:["자료 공유","팀별로 문서와 링크를 공유하세요"],
+  list:["전체 업무 목록","모든 팀의 업무를 기한과 함께 확인하세요"],
+  qna:["질문 게시판","궁금한 점을 남기고 서로 답변해주세요"],
+};
+function setActiveNav(){
+  document.querySelectorAll('.nav-item[data-page]').forEach(x=>x.classList.toggle('active',page!=='team'&&x.dataset.page===page));
+  renderTeamNav();
+}
+function showPage(p){
+  page=p;curTeam=null;
+  ['calendar','common','resources','list','qna','team'].forEach(x=>document.getElementById('page-'+x).classList.toggle('hidden',x!==p));
+  document.getElementById('pageTitle').textContent=PAGE_META[p][0];
+  document.getElementById('pageSub').textContent=PAGE_META[p][1];
+  document.getElementById('noticeBox').style.display=p==='calendar'?'flex':'none';
+  document.getElementById('hero').style.background='';
+  setActiveNav();renderAll();
+}
+function openTeam(k){
+  page='team';curTeam=k;
+  ['calendar','common','resources','list','qna','team'].forEach(x=>document.getElementById('page-'+x).classList.toggle('hidden',x!=='team'));
+  const t=TEAMS[k];
+  document.getElementById('pageTitle').textContent=t.name+'팀';
+  document.getElementById('pageSub').textContent=`${t.name}팀의 팀원과 To-do를 관리하세요`;
+  document.getElementById('noticeBox').style.display='none';
+  document.getElementById('hero').style.background=`linear-gradient(120deg,${t.color},${shade(t.color,-25)})`;
+  setActiveNav();renderTeamPage();
+}
+
+document.querySelectorAll('.view-tab[data-view]').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.view-tab[data-view]').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');view=b.dataset.view;
+    document.getElementById('monthView').classList.toggle('hidden',view!=='month');
+    document.getElementById('weekView').classList.toggle('hidden',view!=='week');
+    renderCalendar();
+  };
+});
+
+/* ===================== Date helpers ===================== */
+const WD=["일","월","화","수","목","금","토"];
+function fmt(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function todayStr(){return fmt(new Date());}
+function isToday(s){return s===todayStr();}
+function shiftPeriod(dir){if(view==='month')cur.setMonth(cur.getMonth()+dir);else cur.setDate(cur.getDate()+dir*7);renderCalendar();}
+function goToday(){cur=new Date();renderCalendar();}
+function daysUntil(ds){const a=new Date(ds+'T00:00');const b=new Date(todayStr()+'T00:00');return Math.round((a-b)/86400000);}
+
+/* ===================== Calendar ===================== */
+function renderCalendar(){if(view==='month')renderMonth();else renderWeek();}
+function eventDates(ev){
+  const out=[ev.date];
+  if(ev.endDate&&ev.endDate>ev.date){
+    const d=new Date(ev.date+'T00:00'),end=new Date(ev.endDate+'T00:00');let g=0;
+    d.setDate(d.getDate()+1);
+    while(d<=end&&g<400){out.push(fmt(d));d.setDate(d.getDate()+1);g++;}
+  }
+  return out;
+}
+function isMultiDay(ev){return ev.endDate&&ev.endDate>ev.date;}
+function rangeText(ev){return isMultiDay(ev)?`${ev.date} ~ ${ev.endDate}`:ev.date;}
+function groupByDate(){const map={};events.forEach(e=>{eventDates(e).forEach(ds=>{(map[ds]=map[ds]||[]).push(e);});});Object.values(map).forEach(a=>a.sort((x,y)=>(x.time||"99").localeCompare(y.time||"99")));return map;}
+function renderMonth(){
+  const y=cur.getFullYear(),m=cur.getMonth();
+  document.getElementById('calTitle').textContent=`${y}년 ${m+1}월`;
+  const first=new Date(y,m,1);const start=new Date(first);start.setDate(1-first.getDay());
+  const grid=document.getElementById('monthGrid');grid.innerHTML='';
+  const evMap=groupByDate();
+  for(let i=0;i<42;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);const ds=fmt(d);const dim=d.getMonth()!==m;
+    const cell=document.createElement('div');
+    cell.className='cell'+(dim?' dim':'')+(isToday(ds)?' today':'');
+    cell.innerHTML=`<span class="daynum">${d.getDate()}</span><button class="add-hint">＋</button>`;
+    cell.querySelector('.add-hint').onclick=(e)=>{e.stopPropagation();openEventModal(null,ds);};
+    const w=document.createElement('div');w.className='events';
+    (evMap[ds]||[]).forEach(ev=>{
+      const t=teamMeta(ev.team);const chip=document.createElement('div');
+      chip.className='ev'+(ev.status==='done'?' done':'');chip.style.background=t.color;
+      chip.innerHTML=(ev.time?`<span class="ev-time">${ev.time}</span>`:'')+escapeHtml(ev.title);
+      chip.onclick=(e)=>{e.stopPropagation();openEventModal(ev.id);};w.appendChild(chip);
+    });
+    cell.appendChild(w);grid.appendChild(cell);
+  }
+}
+function renderWeek(){
+  const start=new Date(cur);start.setDate(cur.getDate()-cur.getDay());const end=new Date(start);end.setDate(start.getDate()+6);
+  document.getElementById('calTitle').textContent=`${start.getFullYear()}년 ${start.getMonth()+1}월 ${start.getDate()}일 – ${end.getMonth()+1}월 ${end.getDate()}일`;
+  const grid=document.getElementById('weekGrid');grid.innerHTML='';const evMap=groupByDate();
+  for(let i=0;i<7;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);const ds=fmt(d);
+    const col=document.createElement('div');col.className='wcol';
+    const head=document.createElement('div');head.className='wcol-head'+(isToday(ds)?' today':'');
+    head.innerHTML=`<div class="wd" style="color:${i===0?'#e8533a':i===6?'#2f86ff':''}">${WD[i]}</div><div class="wn">${d.getDate()}</div>`;
+    const body=document.createElement('div');body.className='wcol-body';body.onclick=()=>openEventModal(null,ds);
+    (evMap[ds]||[]).forEach(ev=>{
+      const t=teamMeta(ev.team);const chip=document.createElement('div');
+      chip.className='wev'+(ev.status==='done'?' done':'');chip.style.background=t.color;
+      chip.innerHTML=(ev.time?`<span class="wev-time">${ev.time}</span>`:'')+escapeHtml(ev.title);
+      chip.onclick=(e)=>{e.stopPropagation();openEventModal(ev.id);};body.appendChild(chip);
+    });
+    col.appendChild(head);col.appendChild(body);grid.appendChild(col);
+  }
+}
+
+/* ===================== List ===================== */
+const STATUS_LABEL={notstarted:["Not started","st-notstarted"],inprogress:["In progress","st-inprogress"],done:["Done","st-done"]};
+function memberName(id){const m=members.find(x=>x.id===id);return m?m.name:null;}
+function renderList(){
+  const tb=document.getElementById('listBody');tb.innerHTML='';
+  const rows=events.slice().sort((a,b)=>a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||""));
+  document.getElementById('listEmpty').classList.toggle('hidden',rows.length>0);
+  rows.forEach(ev=>{
+    const t=teamMeta(ev.team);const[lbl,cls]=STATUS_LABEL[ev.status];
+    const names=getAssignees(ev).map(memberName).filter(Boolean);
+    const tr=document.createElement('tr');tr.onclick=()=>openEventModal(ev.id);
+    tr.innerHTML=`<td style="font-weight:600">${escapeHtml(ev.title)}</td>
+      <td><span class="pill" style="background:${hexA(t.color,.14)};color:${t.color}"><span class="swatch" style="background:${t.color}"></span>${teamLabel(ev.team)}</span></td>
+      <td>${names.length?escapeHtml(names.join(', ')):'<span style="color:var(--muted)">–</span>'}</td>
+      <td>${rangeText(ev)}${ev.time?' '+ev.time:''}</td>
+      <td><span class="status-pill ${cls}">${lbl}</span></td>`;
+    tb.appendChild(tr);
+  });
+}
+
+/* ===================== Resources ===================== */
+function folderChain(id){const chain=[];let cur=folders.find(f=>f.id===id);while(cur){chain.unshift(cur);cur=folders.find(f=>f.id===cur.parent);}return chain;}
+function countInFolder(fid){return resources.filter(r=>(r.folderId||null)===fid).length+folders.filter(f=>f.parent===fid).length;}
+
+function renderRes(){
+  const bc=document.getElementById('resBreadcrumb'),cont=document.getElementById('resSections');
+  bc.innerHTML='';cont.innerHTML='';
+  document.getElementById('resAddBtns').style.display=resTeam?'inline-flex':'none';
+
+  /* ---- Home: 4 team folders ---- */
+  if(!resTeam){
+    bc.innerHTML=`<span class="crumb active">📎 자료 공유</span>`;
+    const grid=document.createElement('div');grid.className='res-grid';
+    Object.entries(TEAMS).forEach(([k,t])=>{
+      const fn=folders.filter(f=>f.team===k&&f.parent===null).length;
+      const nn=resources.filter(r=>r.team===k).length;
+      const card=document.createElement('div');card.className='res-card folder';
+      card.innerHTML=`<div class="res-icon" style="background:${t.color}">📁</div><h4>${t.name}팀</h4><div class="res-meta">폴더 ${fn} · 파일 ${nn}</div>`;
+      card.onclick=()=>{resTeam=k;resFolder=null;renderRes();};
+      attachDrop(card,()=>({team:k,folder:null}));
+      grid.appendChild(card);
+    });
+    cont.appendChild(grid);
+    return;
+  }
+
+  /* ---- Inside a team / folder ---- */
+  const t=TEAMS[resTeam];
+  let html=`<span class="crumb" data-nav="home">📎 자료 공유</span><span class="sep">›</span><span class="crumb" data-team="1">${t.name}팀</span>`;
+  folderChain(resFolder).forEach(f=>{html+=`<span class="sep">›</span><span class="crumb" data-folder="${f.id}">${escapeHtml(f.name)}</span>`;});
+  bc.innerHTML=html;
+  bc.querySelector('[data-nav=home]').onclick=()=>{resTeam=null;resFolder=null;renderRes();};
+  bc.querySelector('[data-team]').onclick=()=>{resFolder=null;renderRes();};
+  bc.querySelectorAll('[data-folder]').forEach(c=>c.onclick=()=>{resFolder=c.dataset.folder;renderRes();});
+
+  const zone=document.createElement('div');zone.className='dropzone';
+  zone.innerHTML='<div class="drop-hint">📥 여기에 놓으면 이 위치에 파일이 첨부됩니다</div>';
+  attachDrop(zone,()=>({team:resTeam,folder:resFolder}));
+  const grid=document.createElement('div');grid.className='res-grid';
+
+  // subfolders
+  folders.filter(f=>f.team===resTeam&&(f.parent||null)===resFolder).forEach(f=>{
+    const card=document.createElement('div');card.className='res-card folder';
+    card.innerHTML=`<div class="card-actions"><button class="fa-btn" data-a="ren" title="이름 변경">✏️</button><button class="fa-btn" data-a="del" title="삭제">🗑</button></div>
+      <div class="res-icon" style="background:${t.color}">📁</div><h4>${escapeHtml(f.name)}</h4><div class="res-meta">${countInFolder(f.id)}개 항목</div>`;
+    card.onclick=(e)=>{if(e.target.closest('.fa-btn'))return;resFolder=f.id;renderRes();};
+    card.querySelector('[data-a=ren]').onclick=async(e)=>{e.stopPropagation();const n=await askText('폴더 이름 변경','폴더 이름',f.name);if(n&&n.trim()){f.name=n.trim();save();renderRes();}};
+    card.querySelector('[data-a=del]').onclick=async(e)=>{e.stopPropagation();if(await askConfirm(`'${f.name}' 폴더와 그 안의 모든 자료가 삭제됩니다.`,'폴더 삭제')){deleteFolder(f.id);save();renderRes();toast('폴더를 삭제했습니다');}};
+    attachDrop(card,()=>({team:resTeam,folder:f.id}));
+    grid.appendChild(card);
+  });
+  // files at this level
+  resources.filter(r=>r.team===resTeam&&(r.folderId||null)===resFolder).forEach(r=>{
+    const isFile=r.type==='file';
+    const card=document.createElement('div');card.className='res-card';
+    const meta=isFile?`${escapeHtml(r.fileName)} · ${formatSize(r.fileSize)}`:(r.url?'외부 링크':'');
+    card.innerHTML=`<button class="res-del">🗑</button><div class="res-icon" style="background:${t.color}">${isFile?'📄':'🔗'}</div>
+      <h4>${escapeHtml(r.title)}</h4><div class="res-meta">${meta}${r.desc?(meta?' · ':'')+escapeHtml(r.desc):''}</div>`;
+    card.onclick=()=>openResource(r);
+    card.querySelector('.res-del').onclick=async(e)=>{e.stopPropagation();if(await askConfirm('이 자료를 삭제할까요?','자료 삭제')){if(isFile)delFile(r.id);resources=resources.filter(x=>x.id!==r.id);save();renderRes();}};
+    grid.appendChild(card);
+  });
+
+  if(grid.children.length===0){
+    const e=document.createElement('div');e.className='empty';e.innerHTML='<div class="big">📂</div>비어 있습니다. 파일을 끌어다 놓거나 <b>＋ 자료 추가</b>·<b>📁 새 폴더</b>를 이용하세요.';
+    grid.appendChild(e);
+  }
+  zone.appendChild(grid);cont.appendChild(zone);
+}
+
+async function createFolderPrompt(){
+  const n=await askText('새 폴더','폴더 이름','');
+  if(n&&n.trim()){folders.push({id:uid(),team:resTeam,parent:resFolder,name:n.trim()});save();renderRes();toast('폴더를 만들었습니다');}
+}
+function deleteFolder(id){
+  folders.filter(f=>f.parent===id).forEach(f=>deleteFolder(f.id));
+  resources.filter(r=>r.folderId===id).forEach(r=>{if(r.type==='file')delFile(r.id);});
+  resources=resources.filter(r=>r.folderId!==id);
+  folders=folders.filter(f=>f.id!==id);
+}
+async function addFilesToLocation(fileList,team,folderId){
+  for(const f of fileList){
+    const id=uid();let fileUrl=null;
+    try{fileUrl=await putFile(id,f);}catch(e){toast('파일 저장 실패: '+e);continue;}
+    resources.unshift({id,title:f.name.replace(/\.[^.]+$/,''),team,folderId:folderId||null,type:'file',fileName:f.name,fileSize:f.size,fileType:f.type,fileUrl,url:'',desc:''});
+  }
+  save();renderRes();
+}
+function attachDrop(el,getTarget){
+  el.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation();el.classList.add('drag');});
+  el.addEventListener('dragleave',e=>{if(!el.contains(e.relatedTarget))el.classList.remove('drag');});
+  el.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();el.classList.remove('drag');const tg=getTarget();if(e.dataTransfer.files.length)addFilesToLocation(e.dataTransfer.files,tg.team,tg.folder);});
+}
+function formatSize(b){if(!b&&b!==0)return'';if(b<1024)return b+' B';if(b<1048576)return(b/1024).toFixed(1)+' KB';return(b/1048576).toFixed(1)+' MB';}
+
+/* ---- local file storage (IndexedDB) ---- */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('pm_filedb',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+// 반환값: 클라우드 모드면 다운로드 URL(문자열), 로컬 모드면 null
+async function putFile(key,blob){
+  if(CLOUD&&storage){const ref=storage.ref('files/'+key);await ref.put(blob);return await ref.getDownloadURL();}
+  const idbdb=await idb();await new Promise((res,rej)=>{const tx=idbdb.transaction('files','readwrite');tx.objectStore('files').put(blob,key);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});return null;
+}
+async function getFile(key){const idbdb=await idb();return new Promise((res,rej)=>{const tx=idbdb.transaction('files','readonly');const q=tx.objectStore('files').get(key);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
+async function delFile(key){
+  if(CLOUD&&storage){try{await storage.ref('files/'+key).delete();}catch(e){}return;}
+  const idbdb=await idb();return new Promise(res=>{const tx=idbdb.transaction('files','readwrite');tx.objectStore('files').delete(key);tx.oncomplete=()=>res();});
+}
+async function openResource(r){
+  if(r.type==='file'){
+    if(r.fileUrl){window.open(r.fileUrl,'_blank');return;}   // 클라우드 파일: 공유 URL
+    const blob=await getFile(r.id);
+    if(!blob){toast('파일을 찾을 수 없습니다 (다른 브라우저/기기에서 추가된 파일일 수 있어요)');return;}
+    const u=URL.createObjectURL(blob);window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000);
+  }else if(r.url){window.open(r.url,'_blank');}
+}
+
+/* ===================== Team page ===================== */
+function renderTeamPage(){
+  if(!curTeam)return;const t=TEAMS[curTeam];
+  // members
+  const mem=members.filter(m=>m.team===curTeam);
+  document.getElementById('memCnt').textContent=mem.length;
+  const mg=document.getElementById('memberGrid');mg.innerHTML='';
+  document.getElementById('memberEmpty').classList.toggle('hidden',mem.length>0);
+  mem.forEach(m=>{
+    const openN=events.filter(e=>getAssignees(e).includes(m.id)&&e.status!=='done').length;
+    const card=document.createElement('div');card.className='member-card';
+    card.innerHTML=`<div class="card-actions"><button title="편집" data-act="edit">✏️</button><button title="삭제" data-act="del">🗑</button></div>
+      <div class="avatar" style="background:${t.color}">${escapeHtml(m.name.slice(0,1))}</div>
+      <div><h4>${escapeHtml(m.name)}</h4><div class="role">${escapeHtml(m.role||'')}</div>
+      ${m.contact?`<div class="contact">📞 ${escapeHtml(m.contact)}</div>`:''}
+      ${m.email?`<div class="contact">✉️ ${escapeHtml(m.email)}</div>`:''}
+      <span class="mtodo" style="background:${hexA(t.color,.13)};color:${t.color}">진행중 할일 ${openN}건</span></div>`;
+    card.querySelector('[data-act=edit]').onclick=()=>openMemberModal(m.id);
+    card.querySelector('[data-act=del]').onclick=async()=>{if(await askConfirm(`${m.name} 팀원을 삭제할까요?`,'팀원 삭제')){members=members.filter(x=>x.id!==m.id);removeAssigneeEverywhere(m.id);save();renderTeamPage();renderAll();}};
+    mg.appendChild(card);
+  });
+  // todos — 완료 항목은 완료 당일까지만 표시(다음 날 자동 숨김). 캘린더에는 계속 남음
+  const todos=events.filter(e=>{
+    if(e.team!==curTeam)return false;
+    if(e.status==='done')return daysUntil(e.doneAt||e.date)>=0;
+    return true;
+  }).sort((a,b)=>{
+    if((a.status==='done')!==(b.status==='done'))return a.status==='done'?1:-1;
+    return a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'');
+  });
+  document.getElementById('todoCnt').textContent=todos.filter(e=>e.status!=='done').length;
+  const tl=document.getElementById('todoList');tl.innerHTML='';
+  document.getElementById('todoEmpty').classList.toggle('hidden',todos.length>0);
+  if(todoGroupBy==='member'&&todos.length){
+    members.filter(m=>m.team===curTeam).forEach(m=>{
+      const list=todos.filter(ev=>getAssignees(ev).includes(m.id));
+      tl.appendChild(todoGroupHeader(t.color,m.name.slice(0,1),m.name,list.length,list.filter(e=>e.status!=='done').length));
+      if(list.length===0){const e=document.createElement('div');e.className='todo-empty-sub';e.textContent='배정된 할일이 없습니다';tl.appendChild(e);}
+      else list.forEach(ev=>tl.appendChild(makeTodoRow(ev,t)));
+    });
+    const un=todos.filter(ev=>getAssignees(ev).length===0);
+    if(un.length){
+      tl.appendChild(todoGroupHeader('#9aa0a8','·','미배정',un.length,un.filter(e=>e.status!=='done').length));
+      un.forEach(ev=>tl.appendChild(makeTodoRow(ev,t)));
+    }
+  }else{
+    todos.forEach(ev=>tl.appendChild(makeTodoRow(ev,t)));
+  }
+  renderTeamNav();
+}
+function setTodoGroup(g,btn){todoGroupBy=g;document.querySelectorAll('#todoSeg .seg-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderTeamPage();}
+function todoGroupHeader(color,initial,name,total,open){
+  const h=document.createElement('div');h.className='todo-group-head';
+  h.innerHTML=`<span class="mini-avatar" style="width:22px;height:22px;font-size:11px;background:${color}">${escapeHtml(initial)}</span><b>${escapeHtml(name)}</b><span class="cnt">진행 ${open} · 전체 ${total}</span>`;
+  return h;
+}
+function makeTodoRow(ev,t){
+  const done=ev.status==='done';
+  const asg=getAssignees(ev).map(id=>members.find(m=>m.id===id)).filter(Boolean);
+  const asgHtml=ev.team===COMMON_KEY?'<span class="assignee-tag" style="color:'+t.color+'">📌 공통</span>':(asg.length?asg.map(m=>`<span class="assignee-tag"><span class="mini-avatar" style="background:${t.color}">${escapeHtml(m.name.slice(0,1))}</span>${escapeHtml(m.name)}</span>`).join(''):'<span style="color:var(--muted)">미배정</span>');
+  const rt=rangeText(ev),dn=daysUntil(isMultiDay(ev)?ev.endDate:ev.date);
+  let dueCls='',dueTxt=rt;
+  if(!done){if(dn<0){dueCls='over';dueTxt=`${rt} · ${-dn}일 지남`;}else if(dn===0){dueCls='soon';dueTxt=`${rt} · 오늘 마감`;}else if(dn<=3){dueCls='soon';dueTxt=`${rt} · D-${dn}`;}else{dueTxt=`${rt} · D-${dn}`;}}
+  const row=document.createElement('div');row.className='todo-row'+(done?' done':'');
+  row.innerHTML=`<div class="check ${done?'on':''}" style="${done?'background:'+t.color:''}">${done?'✓':''}</div>
+    <div class="todo-main"><div class="todo-title">${escapeHtml(ev.title)}</div>
+      <div class="todo-meta">
+        <span class="due ${dueCls}">📅 ${dueTxt}</span>
+        ${ev.time?`<span>🕒 ${ev.time}</span>`:''}
+        ${asgHtml}
+        <span class="status-pill ${STATUS_LABEL[ev.status][1]}">${STATUS_LABEL[ev.status][0]}</span>
+      </div></div>
+    <div class="card-actions" style="position:static;opacity:1">
+      <button class="fa-btn" data-a="edit" title="편집">✏️</button>
+      <button class="fa-btn" data-a="del" title="삭제">🗑</button>
+    </div>`;
+  row.querySelector('.check').onclick=()=>{if(done){ev.status='notstarted';delete ev.doneAt;}else{ev.status='done';ev.doneAt=todayStr();}save();renderTeamPage();renderAll();};
+  row.querySelector('[data-a=edit]').onclick=()=>openEventModal(ev.id);
+  row.querySelector('[data-a=del]').onclick=async()=>{if(await askConfirm('이 할일을 삭제할까요?','할일 삭제')){events=events.filter(x=>x.id!==ev.id);save();renderTeamPage();renderAll();toast('할일을 삭제했습니다');}};
+  return row;
+}
+
+/* ===================== Event modal ===================== */
+function buildTeamPicker(sel){
+  const p=document.getElementById('teamPicker');p.innerHTML='';
+  const entries=[...Object.entries(TEAMS),[COMMON_KEY,teamMeta(COMMON_KEY)]];
+  entries.forEach(([k,t])=>{
+    const o=document.createElement('div');o.className='team-opt'+(k===sel?' sel':'');o.style.color=t.color;
+    o.innerHTML=`<span class="swatch" style="background:${t.color}"></span>${t.name}`;
+    o.onclick=()=>{document.querySelectorAll('.team-opt').forEach(x=>x.classList.remove('sel'));o.classList.add('sel');p.dataset.sel=k;fillAssignee(k);};
+    p.appendChild(o);
+  });
+  p.dataset.sel=sel;
+}
+function getAssignees(ev){return ev.assignees||(ev.assignee?[ev.assignee]:[]);}
+function fillAssignee(teamKey,selIds){
+  selIds=selIds||[];
+  const box=document.getElementById('f-assignee');box.innerHTML='';
+  if(teamKey===COMMON_KEY){box.innerHTML='<div class="assignee-empty">공통 일정은 담당자를 지정하지 않습니다.</div>';return;}
+  const list=members.filter(m=>m.team===teamKey);
+  if(list.length===0){box.innerHTML='<div class="assignee-empty">이 팀에 등록된 팀원이 없습니다. 팀 페이지에서 먼저 추가하세요.</div>';return;}
+  list.forEach(m=>{
+    const lab=document.createElement('label');lab.className='assignee-opt';
+    lab.innerHTML=`<input type="checkbox" value="${m.id}" ${selIds.includes(m.id)?'checked':''}>
+      <span class="mini-avatar" style="background:${TEAMS[teamKey].color}">${escapeHtml(m.name.slice(0,1))}</span>
+      ${escapeHtml(m.name)}${m.role?` <span style="color:var(--muted);font-size:12px">· ${escapeHtml(m.role)}</span>`:''}`;
+    box.appendChild(lab);
+  });
+}
+function openEventModal(id=null,presetDate=null,presetTeam=null){
+  editingId=id;const ev=id?events.find(e=>e.id===id):null;
+  document.getElementById('evModalTitle').textContent=id?'일정 편집':(presetTeam===COMMON_KEY?'새 공통 일정':'새 할일');
+  document.getElementById('f-title').value=ev?ev.title:'';
+  document.getElementById('f-date').value=ev?ev.date:(presetDate||fmt(cur));
+  document.getElementById('f-enddate').value=ev?(ev.endDate||''):'';
+  document.getElementById('f-time').value=ev?ev.time:'';
+  document.getElementById('f-status').value=ev?ev.status:'notstarted';
+  document.getElementById('f-memo').value=ev?ev.memo||'':'';
+  const team=ev?ev.team:(presetTeam||(page==='common'?COMMON_KEY:curTeam)||'chu');
+  buildTeamPicker(team);fillAssignee(team,ev?getAssignees(ev):[]);
+  document.getElementById('evDeleteBtn').classList.toggle('hidden',!id);
+  document.getElementById('evOverlay').classList.add('show');
+  setTimeout(()=>document.getElementById('f-title').focus(),50);
+}
+function closeEventModal(){document.getElementById('evOverlay').classList.remove('show');}
+function saveEvent(){
+  const title=document.getElementById('f-title').value.trim();if(!title){toast('할일 명을 입력하세요');return;}
+  const assignees=[...document.querySelectorAll('#f-assignee input:checked')].map(c=>c.value);
+  const date=document.getElementById('f-date').value||fmt(cur);
+  let endDate=document.getElementById('f-enddate').value;
+  if(!endDate||endDate<=date)endDate=undefined;   // 종료일이 없거나 시작일보다 빠르면 하루짜리
+  const data={title,team:document.getElementById('teamPicker').dataset.sel||'chu',assignees,assignee:undefined,
+    date,endDate,time:document.getElementById('f-time').value,
+    status:document.getElementById('f-status').value,memo:document.getElementById('f-memo').value.trim()};
+  if(editingId){
+    const ev=events.find(e=>e.id===editingId);
+    if(data.status==='done'&&ev.status!=='done')data.doneAt=todayStr();   // 완료로 바뀌면 완료일 기록
+    if(data.status!=='done')data.doneAt=undefined;                        // 완료 해제 시 초기화
+    Object.assign(ev,data);
+  }else{
+    if(data.status==='done')data.doneAt=todayStr();
+    events.push({id:uid(),...data});
+  }
+  save();closeEventModal();refresh();
+}
+async function deleteEvent(){if(editingId&&await askConfirm('이 할일을 삭제할까요?','할일 삭제')){events=events.filter(e=>e.id!==editingId);save();closeEventModal();refresh();}}
+
+/* ===================== Member modal ===================== */
+function openMemberModal(id=null){
+  editingMemberId=id;const m=id?members.find(x=>x.id===id):null;
+  document.getElementById('memModalTitle').textContent=id?'팀원 편집':`팀원 추가${curTeam?' · '+TEAMS[curTeam].name+'팀':''}`;
+  document.getElementById('m-name').value=m?m.name:'';
+  document.getElementById('m-role').value=m?m.role:'';
+  document.getElementById('m-contact').value=m?m.contact:'';
+  document.getElementById('m-email').value=m?(m.email||''):'';
+  document.getElementById('memDeleteBtn').classList.toggle('hidden',!id);
+  document.getElementById('memOverlay').classList.add('show');
+  setTimeout(()=>document.getElementById('m-name').focus(),50);
+}
+function closeMemberModal(){document.getElementById('memOverlay').classList.remove('show');}
+function saveMember(){
+  const name=document.getElementById('m-name').value.trim();if(!name){toast('이름을 입력하세요');return;}
+  const data={name,role:document.getElementById('m-role').value.trim(),contact:document.getElementById('m-contact').value.trim(),email:document.getElementById('m-email').value.trim()};
+  if(editingMemberId)Object.assign(members.find(x=>x.id===editingMemberId),data);
+  else members.push({id:uid(),team:curTeam||'chu',...data});
+  save();closeMemberModal();renderTeamPage();
+}
+function removeAssigneeEverywhere(id){events.forEach(e=>{e.assignees=getAssignees(e).filter(x=>x!==id);delete e.assignee;});}
+async function deleteMember(){if(editingMemberId&&await askConfirm('이 팀원을 삭제할까요?','팀원 삭제')){members=members.filter(x=>x.id!==editingMemberId);removeAssigneeEverywhere(editingMemberId);save();closeMemberModal();renderTeamPage();renderAll();}}
+
+/* ===================== Resource modal ===================== */
+function fillResFolders(team,selId){
+  const sel=document.getElementById('r-folder');sel.innerHTML='<option value="">📁 (팀 최상위)</option>';
+  const walk=(parent,depth)=>{folders.filter(f=>f.team===team&&(f.parent||null)===parent).forEach(f=>{
+    const o=document.createElement('option');o.value=f.id;o.textContent='　'.repeat(depth)+'📁 '+f.name;if(f.id===selId)o.selected=true;sel.appendChild(o);walk(f.id,depth+1);});};
+  walk(null,0);
+}
+function openResModal(){
+  const team=resTeam||'chu';
+  const sel=document.getElementById('r-team');sel.innerHTML='';
+  Object.entries(TEAMS).forEach(([k,t])=>{const o=document.createElement('option');o.value=k;o.textContent=t.name+'팀';if(k===team)o.selected=true;sel.appendChild(o);});
+  fillResFolders(team,resFolder);
+  document.getElementById('r-title').value='';document.getElementById('r-url').value='';document.getElementById('r-desc').value='';
+  const fi=document.getElementById('r-file');fi.value='';document.getElementById('r-fileinfo').textContent='';
+  document.getElementById('resOverlay').classList.add('show');
+}
+document.getElementById('r-team').addEventListener('change',function(){fillResFolders(this.value,'');});
+function closeResModal(){document.getElementById('resOverlay').classList.remove('show');}
+document.getElementById('r-file').addEventListener('change',function(){
+  const f=this.files&&this.files[0];const info=document.getElementById('r-fileinfo');
+  if(f){info.textContent=`📄 ${f.name} · ${formatSize(f.size)}`;if(!document.getElementById('r-title').value.trim())document.getElementById('r-title').value=f.name.replace(/\.[^.]+$/,'');}
+  else info.textContent='';
+});
+async function saveRes(){
+  const title=document.getElementById('r-title').value.trim();if(!title){toast('자료 제목을 입력하세요');return;}
+  const id=uid();
+  const rec={id,title,team:document.getElementById('r-team').value,folderId:document.getElementById('r-folder').value||null,url:document.getElementById('r-url').value.trim(),desc:document.getElementById('r-desc').value.trim(),type:'link'};
+  const f=document.getElementById('r-file').files[0];
+  if(f){
+    let fileUrl=null;
+    try{fileUrl=await putFile(id,f);}catch(e){toast('파일 저장에 실패했습니다: '+e);return;}
+    rec.type='file';rec.fileName=f.name;rec.fileSize=f.size;rec.fileType=f.type;rec.fileUrl=fileUrl;rec.url='';
+  }
+  resources.unshift(rec);save();closeResModal();renderRes();
+}
+
+/* ===================== Utils ===================== */
+function escapeHtml(s){return(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function hexA(hex,a){const h=hex.replace('#','');return`rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`;}
+function shade(hex,p){const h=hex.replace('#','');let r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);r=Math.max(0,Math.min(255,r+p));g=Math.max(0,Math.min(255,g+p));b=Math.max(0,Math.min(255,b+p));return`rgb(${r},${g},${b})`;}
+function renderCommon(){
+  const cm=teamMeta(COMMON_KEY);
+  const list=events.filter(e=>e.team===COMMON_KEY).sort((a,b)=>{
+    if((a.status==='done')!==(b.status==='done'))return a.status==='done'?1:-1;
+    return a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'');
+  });
+  const cl=document.getElementById('commonList');cl.innerHTML='';
+  document.getElementById('commonEmpty').classList.toggle('hidden',list.length>0);
+  list.forEach(ev=>cl.appendChild(makeTodoRow(ev,cm)));
+}
+/* ===================== Q&A board ===================== */
+function formatDT(ts){const d=new Date(ts),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;}
+function answerHtml(a){
+  return `<div class="answer"><div class="a-badge">A</div>
+    <div class="a-main"><div class="a-body-text">${escapeHtml(a.body).replace(/\n/g,'<br>')}</div>
+    <div class="a-meta">${escapeHtml(a.author||'익명')} · ${formatDT(a.ts)}</div></div>
+    <button class="fa-btn ans-del" data-aid="${a.id}" title="삭제">🗑</button></div>`;
+}
+function renderQna(){
+  const cont=document.getElementById('qnaList');if(!cont)return;cont.innerHTML='';
+  const list=qna.slice().sort((a,b)=>b.ts-a.ts);
+  document.getElementById('qnaEmpty').classList.toggle('hidden',list.length>0);
+  list.forEach(q=>{
+    const open=qOpen.has(q.id);
+    const tm=q.team?teamMeta(q.team):null;
+    const teamTag=tm?`<span class="pill" style="background:${hexA(tm.color,.14)};color:${tm.color}">${teamLabel(q.team)}</span>`:'';
+    const card=document.createElement('div');card.className='q-card'+(open?' open':'');
+    card.innerHTML=`<div class="q-head">
+        <div class="q-badge">Q</div>
+        <div class="q-headmain"><div class="q-title">${escapeHtml(q.title)}</div>
+          <div class="q-meta">${escapeHtml(q.author||'익명')} · ${formatDT(q.ts)} ${teamTag}<span class="ans-count">답변 ${q.answers.length}</span></div></div>
+        <button class="fa-btn q-del" title="삭제">🗑</button></div>
+      <div class="q-body-wrap">
+        ${q.body?`<div class="q-body">${escapeHtml(q.body).replace(/\n/g,'<br>')}</div>`:''}
+        <div class="answers">${q.answers.map(answerHtml).join('')}</div>
+        <div class="answer-form">
+          <input class="a-author" placeholder="이름">
+          <div class="a-row"><textarea class="a-body" rows="1" placeholder="답변을 입력하세요"></textarea><button class="btn primary a-submit">등록</button></div>
+        </div></div>`;
+    card.querySelector('.q-head').onclick=(e)=>{if(e.target.closest('.q-del'))return;open?qOpen.delete(q.id):qOpen.add(q.id);renderQna();};
+    card.querySelector('.q-del').onclick=async(e)=>{e.stopPropagation();if(await askConfirm('이 질문을 삭제할까요? 답변도 함께 삭제됩니다.','질문 삭제')){qna=qna.filter(x=>x.id!==q.id);save();renderQna();toast('질문을 삭제했습니다');}};
+    card.querySelector('.a-submit').onclick=()=>{
+      const body=card.querySelector('.a-body').value.trim();if(!body){toast('답변 내용을 입력하세요');return;}
+      q.answers.push({id:uid(),body,author:card.querySelector('.a-author').value.trim(),ts:Date.now()});
+      qOpen.add(q.id);save();renderQna();toast('답변이 등록되었습니다');
+    };
+    card.querySelectorAll('.ans-del').forEach(btn=>btn.onclick=async()=>{if(await askConfirm('이 답변을 삭제할까요?','답변 삭제')){q.answers=q.answers.filter(a=>a.id!==btn.dataset.aid);save();renderQna();}});
+    cont.appendChild(card);
+  });
+}
+function openQModal(){
+  const sel=document.getElementById('q-team');sel.innerHTML='<option value="">관련 팀 없음</option>';
+  Object.entries(TEAMS).forEach(([k,t])=>{const o=document.createElement('option');o.value=k;o.textContent=t.name+'팀';sel.appendChild(o);});
+  const oc=document.createElement('option');oc.value=COMMON_KEY;oc.textContent='공통';sel.appendChild(oc);
+  document.getElementById('q-title').value='';document.getElementById('q-body').value='';document.getElementById('q-author').value='';
+  document.getElementById('qOverlay').classList.add('show');
+  setTimeout(()=>document.getElementById('q-title').focus(),50);
+}
+function closeQModal(){document.getElementById('qOverlay').classList.remove('show');}
+function saveQuestion(){
+  const title=document.getElementById('q-title').value.trim();if(!title){toast('제목을 입력하세요');return;}
+  const q={id:uid(),title,body:document.getElementById('q-body').value.trim(),author:document.getElementById('q-author').value.trim(),team:document.getElementById('q-team').value||'',ts:Date.now(),answers:[]};
+  qna.unshift(q);qOpen.add(q.id);save();closeQModal();renderQna();toast('질문이 등록되었습니다');
+}
+function renderAll(){renderCalendar();renderList();renderRes();renderTeamNav();renderCommon();renderQna();}
+function refresh(){renderAll();if(page==='team')renderTeamPage();}
+
+/* ---- in-app dialogs (sandbox-safe replacements for prompt/confirm/alert) ---- */
+let _inputResolve=null,_confirmResolve=null,_toastT=null;
+function askText(title,label,initial){
+  return new Promise(res=>{_inputResolve=res;
+    document.getElementById('inputTitle').textContent=title;
+    document.getElementById('inputLabel').textContent=label;
+    const f=document.getElementById('inputField');f.value=initial||'';
+    document.getElementById('inputOverlay').classList.add('show');
+    setTimeout(()=>{f.focus();f.select();},50);});
+}
+function submitInput(){closeInput(document.getElementById('inputField').value);}
+function closeInput(val){document.getElementById('inputOverlay').classList.remove('show');const r=_inputResolve;_inputResolve=null;if(r)r(val);}
+function askConfirm(msg,title){
+  return new Promise(res=>{_confirmResolve=res;
+    document.getElementById('confirmTitle').textContent=title||'확인';
+    document.getElementById('confirmMsg').textContent=msg;
+    document.getElementById('confirmOverlay').classList.add('show');});
+}
+function closeConfirm(val){document.getElementById('confirmOverlay').classList.remove('show');const r=_confirmResolve;_confirmResolve=null;if(r)r(val);}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';clearTimeout(_toastT);_toastT=setTimeout(()=>t.style.opacity='0',2200);}
+document.getElementById('inputField').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitInput();}});
+
+function dismissOverlay(o){
+  if(o.id==='inputOverlay'){closeInput(null);return;}
+  if(o.id==='confirmOverlay'){closeConfirm(false);return;}
+  o.classList.remove('show');
+}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)dismissOverlay(o);}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.overlay.show').forEach(dismissOverlay);});
+/* block file-drop navigation outside drop zones */
+['dragover','drop'].forEach(ev=>window.addEventListener(ev,e=>{const t=e.target;if(!(t&&t.closest&&t.closest('.dropzone,.res-card')))e.preventDefault();}));
+
+/* init */
+function boot(){renderTeamNav();renderAll();if(page==='team'&&curTeam)renderTeamPage();}
+if(CLOUD&&db){
+  // 실시간 공유: 상태 문서를 구독해 누가 바꾸면 모두 자동 반영
+  let seeded=false;
+  db.collection('app').doc('state').onSnapshot(snap=>{
+    if(!snap.exists){ if(!seeded){seeded=true;save();} boot(); return; }  // 최초 실행 시 시드 업로드
+    const d=snap.data();
+    events=d.events||[]; members=d.members||[]; folders=d.folders||[]; resources=d.resources||[]; qna=d.qna||[];
+    boot();
+  }, err=>{ console.error(err); toast('동기화 오류: '+(err.code||err.message)); boot(); });
+  console.log('☁️ 클라우드 공유 모드 (Firebase)');
+}else{
+  boot();
+  console.log('💾 로컬 모드 — firebaseConfig를 입력하면 공유 모드로 전환됩니다');
+}
+</script>
+</body>
+</html>
